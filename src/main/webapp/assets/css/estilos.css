@@ -1,0 +1,429 @@
+@charset "UTF-8";
+
+/* ==========================================================
+   Portfólio – caderno de programação
+   Ideia: folha quadriculada + marca-texto + lousa verde.
+   Base: Bootstrap 5.3 (as variáveis dele são ajustadas aqui)
+   ========================================================== */
+
+/* ---------- 1. Tokens ---------- */
+:root {
+    /* Cores */
+    --papel: #f8f9f3;
+    --papel-claro: #ffffff;
+    --grade: #e3eadc;            /* linhas do quadriculado */
+    --linha: #c9d5c6;            /* bordas discretas */
+    --tinta: #0c4b2e;            /* verde principal */
+    --tinta-escura: #083621;
+    --folha: #e0efe4;            /* verde bem claro */
+    --marca: #ffe45c;            /* marca-texto */
+    --marca-clara: #fff6bf;
+    --grafite: #222925;          /* texto */
+    --grafite-suave: #55625a;
+    --caneta: #c8372d;           /* erro / excluir */
+    --lousa: #0e3b28;
+    --madeira: #a9763f;
+
+    /* Tipografia */
+    --fonte-titulo: "Bricolage Grotesque", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    --fonte-texto: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+
+    /* Forma */
+    --raio-p: 6px;
+    --raio-m: 10px;
+    --sombra-seca: 4px 4px 0 var(--tinta);     /* "elevado" = sombra sem desfoque */
+
+    /* Faz o Bootstrap usar a nossa paleta */
+    --bs-primary: var(--tinta);
+    --bs-primary-rgb: 12, 75, 46;
+    --bs-body-color: var(--grafite);
+    --bs-body-font-family: var(--fonte-texto);
+    --bs-link-color: var(--tinta);
+    --bs-link-color-rgb: 12, 75, 46;
+    --bs-link-hover-color: var(--tinta-escura);
+    --bs-link-hover-color-rgb: 8, 54, 33;
+    --bs-border-color: var(--linha);
+}
+
+/* ---------- 2. Base ---------- */
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: var(--fonte-texto);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--grafite);
+    background-color: var(--papel);
+    /* folha quadriculada */
+    background-image:
+        linear-gradient(var(--grade) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grade) 1px, transparent 1px);
+    background-size: 28px 28px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+main { flex: 1 0 auto; padding-bottom: 4rem; }
+
+h1, h2, h3, h4 {
+    font-family: var(--fonte-titulo);
+    color: var(--tinta-escura);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); font-weight: 800; margin: 2.5rem 0 1.5rem; }
+h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.1rem);  font-weight: 700; margin: 2.5rem 0 1.25rem; }
+h3 { font-size: 1.3rem; font-weight: 700; margin-bottom: .5rem; }
+
+p { margin-bottom: 1.1rem; max-width: 68ch; }
+
+a { text-underline-offset: .2em; }
+
+/* Foco bem visível (teclado) */
+:focus-visible {
+    outline: 3px solid var(--tinta);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--marca);
+    border-radius: var(--raio-p);
+}
+
+/* Pular para o conteúdo */
+.pular-conteudo {
+    position: absolute; left: 1rem; top: -4rem; z-index: 2000;
+    background: var(--marca); color: var(--grafite); font-weight: 700;
+    padding: .6rem 1rem; border-radius: 0 0 var(--raio-p) var(--raio-p);
+    transition: top .15s;
+}
+.pular-conteudo:focus { top: 0; color: var(--grafite); }
+
+/* ---------- 3. Cabeçalho ---------- */
+.site-header {
+    position: sticky; top: 0; z-index: 1030;
+    background: var(--papel);
+    border-bottom: 2px solid var(--tinta);
+}
+.site-header .navbar { padding-block: .6rem; }
+.site-header .navbar-brand img { height: 46px; width: auto; }
+
+.site-header .navbar-toggler {
+    border: 2px solid var(--tinta);
+    border-radius: var(--raio-p);
+}
+
+.site-header .nav-link {
+    color: var(--grafite);
+    font-weight: 700;
+    padding: .5rem .95rem;
+    margin-inline: .1rem;
+    border-radius: var(--raio-p);
+    transition: background-color .15s;
+}
+.site-header .nav-link:hover { background: var(--folha); color: var(--tinta-escura); }
+/* página atual = marcada com marca-texto */
+.site-header .nav-link.active { background: var(--marca); color: var(--grafite); }
+
+.site-header .dropdown-menu {
+    background: var(--papel-claro);
+    border: 2px solid var(--tinta);
+    border-radius: var(--raio-m);
+    box-shadow: 3px 3px 0 var(--tinta);
+    padding: .4rem;
+    margin-top: .5rem;
+}
+.site-header .dropdown-item { border-radius: var(--raio-p); padding: .5rem .85rem; font-weight: 500; }
+.site-header .dropdown-item:hover,
+.site-header .dropdown-item:focus { background: var(--folha); color: var(--tinta-escura); }
+.site-header .dropdown-item:active { background: var(--tinta); color: #fff; }
+.site-header .dropdown-divider { border-color: var(--linha); }
+
+/* ---------- 4. Hero: a lousa ---------- */
+.hero {
+    background-color: var(--lousa);
+    background-image:
+        linear-gradient(rgba(255, 255, 255, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .06) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: #eef3e8;
+    padding: clamp(3rem, 7vw, 5.5rem) 0;
+    margin-bottom: 4rem;
+    border-bottom: 10px solid var(--madeira);   /* a canaleta da lousa */
+}
+.hero h1 {
+    color: #f7faf1;
+    font-size: clamp(2.4rem, 1.4rem + 4vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0 0 1.25rem;
+}
+.hero .lead {
+    font-size: clamp(1.1rem, 1rem + .4vw, 1.3rem);
+    color: rgba(238, 243, 232, .88);
+    max-width: 52ch;
+}
+
+.hero .btn-destaque {
+    --bs-btn-bg: var(--marca);
+    --bs-btn-border-color: var(--marca);
+    --bs-btn-color: var(--grafite);
+    --bs-btn-hover-bg: #fff08a;
+    --bs-btn-hover-border-color: #fff08a;
+    --bs-btn-hover-color: var(--grafite);
+    --bs-btn-active-bg: #f4d934;
+    --bs-btn-active-border-color: #f4d934;
+    --bs-btn-active-color: var(--grafite);
+}
+.hero .btn-contorno {
+    --bs-btn-bg: transparent;
+    --bs-btn-color: #f7faf1;
+    --bs-btn-border-color: rgba(247, 250, 241, .8);
+    --bs-btn-hover-bg: rgba(255, 255, 255, .12);
+    --bs-btn-hover-border-color: #fff;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: rgba(255, 255, 255, .2);
+    --bs-btn-active-border-color: #fff;
+    --bs-btn-active-color: #fff;
+}
+/* o logo vira um cartão preso na lousa */
+.hero-imagem {
+    max-width: 260px; width: 100%; height: auto;
+    background: var(--papel-claro);
+    padding: 1.25rem;
+    border: 2px solid var(--tinta-escura);
+    border-radius: var(--raio-m);
+    box-shadow: 8px 8px 0 rgba(0, 0, 0, .4);
+    transform: rotate(-2.5deg);
+}
+
+/* ---------- 5. Fichas (cards da página inicial) ---------- */
+.card-info {
+    height: 100%;
+    background: var(--papel-claro);
+    border: 2px solid var(--tinta);
+    border-radius: var(--raio-m);
+    padding: 1.6rem;
+    box-shadow: var(--sombra-seca);
+}
+/* cada ficha tem uma cor de papel diferente */
+.row > :nth-child(2) > .card-info { background: var(--marca-clara); }
+.row > :nth-child(3) > .card-info { background: var(--folha); }
+
+.card-info h3 { margin-bottom: .6rem; }
+.card-info p  { color: var(--grafite); margin-bottom: 0; }
+.card-info .icone { display: block; font-size: 2rem; line-height: 1; margin-bottom: 1rem; }
+
+/* ---------- 6. Títulos e blocos de texto ---------- */
+/* título com marca-texto: o sublinhado grosso passa atrás das letras e acompanha quebras de linha */
+.pagina-titulo {
+    text-decoration: underline;
+    text-decoration-color: var(--marca);
+    text-decoration-thickness: .3em;
+    text-underline-offset: -.14em;
+    text-decoration-skip-ink: none;
+}
+
+.texto-pagina,
+.form-card,
+.postagem {
+    background: var(--papel-claro);
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-m);
+}
+
+.texto-pagina { padding: clamp(1.4rem, 3.5vw, 2.5rem); }
+.texto-pagina p:last-child { margin-bottom: 0; }
+
+/* ---------- 7. Formulários ---------- */
+.form-card {
+    max-width: 640px;
+    padding: clamp(1.4rem, 3.5vw, 2.25rem);
+    margin-bottom: 2.5rem;
+}
+
+.form-label { font-weight: 700; margin-bottom: .35rem; }
+
+.form-control,
+.form-select {
+    background-color: var(--papel);
+    border: 2px solid var(--linha);
+    border-radius: var(--raio-p);
+    padding: .6rem .8rem;
+    color: var(--grafite);
+}
+.form-control::placeholder { color: var(--grafite-suave); }
+.form-control:focus,
+.form-select:focus {
+    background-color: #fff;
+    border-color: var(--tinta);
+    box-shadow: 0 0 0 4px var(--marca);
+    outline: none;
+}
+
+/* ---------- 8. Botões ---------- */
+.btn {
+    --bs-btn-border-radius: var(--raio-p);
+    --bs-btn-font-weight: 700;
+    --bs-btn-border-width: 2px;
+    transition: background-color .15s, border-color .15s, transform .1s;
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+    --bs-btn-bg: var(--tinta);
+    --bs-btn-border-color: var(--tinta);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-bg: var(--tinta-escura);
+    --bs-btn-hover-border-color: var(--tinta-escura);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: var(--tinta-escura);
+    --bs-btn-active-border-color: var(--tinta-escura);
+    --bs-btn-disabled-bg: var(--tinta);
+    --bs-btn-disabled-border-color: var(--tinta);
+}
+.btn-secondary {
+    --bs-btn-bg: var(--papel-claro);
+    --bs-btn-border-color: var(--tinta);
+    --bs-btn-color: var(--tinta-escura);
+    --bs-btn-hover-bg: var(--folha);
+    --bs-btn-hover-border-color: var(--tinta);
+    --bs-btn-hover-color: var(--tinta-escura);
+    --bs-btn-active-bg: #cfe5d6;
+    --bs-btn-active-border-color: var(--tinta);
+    --bs-btn-active-color: var(--tinta-escura);
+}
+.btn-danger {
+    --bs-btn-bg: var(--caneta);
+    --bs-btn-border-color: var(--caneta);
+    --bs-btn-color: #fff;
+    --bs-btn-hover-bg: #a92c23;
+    --bs-btn-hover-border-color: #a92c23;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: #8f241c;
+    --bs-btn-active-border-color: #8f241c;
+}
+
+/* ---------- 9. Alertas ---------- */
+.alert {
+    border: 1px solid;
+    border-left-width: 6px;
+    border-radius: var(--raio-p);
+    margin: 1.5rem 0;
+    padding: 1rem 1.25rem;
+}
+.alert-success { --bs-alert-bg: #e3f2e8; --bs-alert-border-color: #1f7a45; --bs-alert-color: #0f3d24; }
+.alert-danger  { --bs-alert-bg: #fde9e6; --bs-alert-border-color: var(--caneta); --bs-alert-color: #6e1a14; }
+.alert-info    { --bs-alert-bg: #e5f0f6; --bs-alert-border-color: #2b7a9c; --bs-alert-color: #123c50; }
+
+/* ---------- 10. Tabelas: folha pautada ---------- */
+.tabela-wrapper {
+    background: var(--papel-claro);
+    border: 2px solid var(--tinta);
+    border-radius: var(--raio-m);
+    box-shadow: var(--sombra-seca);
+    overflow: hidden;
+    margin-bottom: 2rem;
+}
+.tabela-wrapper .table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--grade);
+    --bs-table-hover-bg: var(--marca-clara);
+    --bs-table-hover-color: var(--grafite);
+    margin-bottom: 0;
+}
+.tabela-wrapper .table > thead {
+    --bs-table-bg: var(--marca);
+    --bs-table-color: var(--grafite);
+}
+.tabela-wrapper .table > thead th {
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    white-space: nowrap;
+    padding: .9rem 1rem;
+    border-bottom: 2px solid var(--tinta);
+}
+.tabela-wrapper .table > tbody td { padding: .85rem 1rem; }
+.tabela-wrapper .table > tbody tr:last-child td { border-bottom: 0; }
+
+/* ---------- 11. Modal de confirmação ---------- */
+.modal-content {
+    background: var(--papel-claro);
+    border: 2px solid var(--tinta);
+    border-radius: var(--raio-m);
+    box-shadow: 6px 6px 0 var(--tinta);
+}
+.modal-header { border-bottom: 1px solid var(--linha); }
+.modal-footer { border-top: 1px solid var(--linha); }
+.modal-title  { font-family: var(--fonte-titulo); font-weight: 700; }
+
+/* ---------- 12. Postagens: folha de caderno com margem ---------- */
+.postagem {
+    --margem: 2.6rem;
+    position: relative;
+    padding: clamp(1.4rem, 3.5vw, 2.25rem) clamp(1.25rem, 3vw, 2.25rem) clamp(1.4rem, 3.5vw, 2.25rem) calc(var(--margem) + 1.25rem);
+    margin-bottom: 1.75rem;
+    /* linha vermelha de margem, como no caderno */
+    background-image: linear-gradient(90deg,
+        transparent var(--margem),
+        #efb0aa var(--margem),
+        #efb0aa calc(var(--margem) + 2px),
+        transparent calc(var(--margem) + 2px));
+}
+@media (max-width: 575.98px) {
+    .postagem { --margem: 1.1rem; }
+}
+.postagem h2 { margin-top: 0; }
+.postagem img {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    object-fit: cover;
+    border: 1px solid var(--linha);
+    border-radius: var(--raio-p);
+}
+.postagem .conteudo { white-space: pre-line; max-width: none; }
+.postagem .meta {
+    display: block;
+    margin-top: 1rem;
+    padding-top: .75rem;
+    border-top: 1px dashed var(--linha);
+    color: var(--grafite-suave);
+    font-size: .92rem;
+}
+
+/* ---------- 13. Rodapé ---------- */
+.site-footer {
+    flex-shrink: 0;
+    background: var(--tinta-escura);
+    color: rgba(245, 248, 240, .92);
+    font-size: .95rem;
+    line-height: 1.7;
+    text-align: center;
+    padding: 2rem 0;
+    border-top: 6px solid var(--marca);
+}
+.site-footer p { margin: 0 auto .4rem; max-width: 70ch; }
+.site-footer p:last-child { margin-bottom: 0; }
+
+/* ---------- 14. Páginas de erro ---------- */
+.pagina-erro { text-align: center; padding: 5rem 1rem; }
+.pagina-erro .codigo {
+    font-family: var(--fonte-titulo);
+    font-size: clamp(5rem, 20vw, 10rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--tinta);
+    text-decoration: underline;
+    text-decoration-color: var(--marca);
+    text-decoration-thickness: .14em;
+    text-underline-offset: -.04em;
+    text-decoration-skip-ink: none;
+}
+
+/* ---------- 15. Movimento reduzido ---------- */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .hero-imagem { transform: none; }
+}

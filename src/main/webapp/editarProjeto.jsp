@@ -1,0 +1,36 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<jsp:include page = "header.jsp" />
+<div class="container">
+    <h1 class="pagina-titulo">Edição de Projetos</h1>
+    <form class="form-card" action="editarProjeto" method="post">
+         <input type="hidden" id="id" name="id" value="<%= request.getAttribute("id") %>">
+        <div class="mb-3">
+            <label class="form-label" for="titulo">Título</label>
+            <input type="text" class="form-control" id="titulo" name="titulo" value="<% out.print(request.getAttribute("titulo")); %>">
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label" for="descricao">Descrição</label>
+            <textarea class="form-control" id="descricao" name="descricao" rows="3" ><% out.print(request.getAttribute("descricao")); %></textarea>
+        </div>
+        
+        <div class="mb-3">
+            <label class="form-label" for="link">Link</label>
+            <input class="form-control" id="link" name="link" value="<% out.print(request.getAttribute("link")); %>">
+        </div>
+        
+         <div class="mb-3">
+            <label class="form-label" for="tecnologias">Tecnologias</label>
+            <input class="form-control" id="tecnologias" name="tecnologias" value="<% out.print(request.getAttribute("tecnologias")); %>">
+        </div>
+        
+         <div class="mb-3">
+            <label class="form-label" for="data">Data</label>
+            <input class="form-control" id="data" name="data" value="<% out.print(request.getAttribute("data_criacao")); %>">
+         </div>
+        <button type="submit" class="btn btn-primary">Salvar alterações</button>
+        <a class="btn btn-secondary" href="listaProjeto">Cancelar</a>
+
+    </form>
+</div>
+<jsp:include page = "footer.jsp" />
